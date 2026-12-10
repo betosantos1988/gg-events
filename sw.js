@@ -5,12 +5,19 @@
  * Después la app abre sin conexión desde esa copia. No guarda ni envía datos del evento:
  * esos quedan en el almacenamiento local del navegador, que este archivo no toca.
  *
- * Solo responde pedidos GET al mismo origen y a la lista fija de archivos. Para publicar
- * una versión nueva hay que cambiar CACHE (así el celular reemplaza la copia vieja).
+ * Reglas:
+ *  - Solo atiende pedidos GET a la lista fija de archivos de la app (mismo origen y alcance).
+ *    Cualquier otra dirección sigue el comportamiento normal del navegador.
+ *  - La precarga pide cada archivo al servidor salteando la caché HTTP (cache: 'reload') y
+ *    solo guarda si TODOS respondieron bien; si alguno falla, la instalación falla entera.
+ *  - Al activarse borra solo versiones anteriores de SU caché (prefijo gg-events-), nunca
+ *    cachés de otros proyectos del mismo origen.
+ *  - Para publicar una versión nueva hay que cambiar CACHE.
  */
 'use strict';
 
-var CACHE = 'gg-events-v1';
+var PREFIX = 'gg-events-';
+var CACHE = PREFIX + 'v2';
 var FILES = [
   './',
   './index.html',
@@ -22,14 +29,46 @@ var FILES = [
   './js/offline.js'
 ];
 
+function scopeUrl(path) { return new URL(path, self.registration.scope).href; }
+
+/** Dirección (sin consulta ni fragmento) → clave guardada. Solo los archivos de la lista. */
+function knownFiles() {
+  var map = {};
+  FILES.forEach(function (f) { var u = scopeUrl(f); map[u] = u; });
+  return map;
+}
+
+/**
+ * Pide los archivos de a uno y lee cada respuesta completa antes de pedir el siguiente
+ * (pedirlos todos juntos sin leerlos puede dejar la instalación colgada esperando conexiones).
+ */
+function precache(urls) {
+  var pairs = [];
+  return urls.reduce(function (chain, u) {
+    return chain.then(function () {
+      return fetch(new Request(u, { cache: 'reload' })).then(function (res) {
+        if (!res.ok) throw new Error('Precarga fallida: ' + u + ' respondió ' + res.status);
+        return res.arrayBuffer().then(function (body) {
+          pairs.push([u, new Response(body, { status: res.status, headers: res.headers })]);
+        });
+      });
+    });
+  }, Promise.resolve()).then(function () { return pairs; });
+}
+
 self.addEventListener('install', function (event) {
-  event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(FILES); }));
-  self.skipWaiting();
+  var urls = FILES.map(scopeUrl);
+  event.waitUntil(precache(urls).then(function (pairs) {
+    return caches.open(CACHE).then(function (cache) {
+      return Promise.all(pairs.map(function (p) { return cache.put(p[0], p[1]); }));
+    });
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; })
+      .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -38,11 +77,9 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // nunca intercepta otros sitios
+  var key = knownFiles()[url.origin + url.pathname];
+  if (!key) return; // dirección desconocida: comportamiento normal del navegador
   event.respondWith(caches.open(CACHE).then(function (cache) {
-    return cache.match(req, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      if (req.mode === 'navigate') return cache.match('./index.html');
-      return fetch(req);
-    });
+    return cache.match(key).then(function (hit) { return hit || fetch(req); });
   }));
 });
