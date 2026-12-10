@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>G&amp;G Events · Premios</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="public">
+<div id="pubBanner" class="pub-banner" hidden></div>
+<header class="pub-head">
+  <div class="brand big">
+    <span class="brand-mark">G&amp;G</span>
+    <span class="brand-sub">EVENTS</span>
+  </div>
+  <div class="pub-event" id="pubEvent"></div>
+</header>
+<section class="pub-last" id="pubLast" aria-live="polite"></section>
+<ol class="pub-prizes" id="pubPrizes" aria-label="Premios"></ol>
+<p class="pub-hint" id="pubHint">Pantalla completa: tecla F</p>
+<script src="js/publico.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>

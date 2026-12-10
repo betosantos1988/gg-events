@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>G&amp;G Events · Administración</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="admin">
+<noscript><p class="noscript">G&amp;G Events necesita JavaScript activado.</p></noscript>
+<div id="banner" class="mode-banner" role="status"></div>
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark">G&amp;G</span>
+    <span class="brand-sub">EVENTS</span>
+  </div>
+  <div class="event" id="eventName"></div>
+  <div class="top-actions">
+    <button type="button" id="btnPublic" class="btn ghost">Abrir pantalla pública</button>
+    <button type="button" id="btnMode" class="btn ghost"></button>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
+<p id="offlineStatus" class="offline-status" role="status" hidden></p>
+<div id="alerts" class="alerts" role="alert"></div>
+<main id="main" tabindex="-1"></main>
+<footer class="foot" id="foot"></footer>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<dialog id="dlg" class="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgBody" class="dlg-body"></div>
+    <label id="dlgInputWrap" class="field" hidden>
+      <span id="dlgInputLabel"></span>
+      <input id="dlgInput" type="text" autocomplete="off" maxlength="120">
+    </label>
+    <div class="dlg-actions">
+      <button type="button" id="dlgCancel" class="btn ghost">Cancelar</button>
+      <button type="submit" id="dlgOk" class="btn">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>
