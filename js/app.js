@@ -289,6 +289,8 @@
 
   function renderTabs() {
     var nav = $('tabs');
+    var prevLeft = nav.scrollLeft;
+    var active = null;
     clear(nav);
     TABS.forEach(function (t) {
       var b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(app.tab === t.id), 'aria-label': t.label,
@@ -299,11 +301,24 @@
         } },
         h('span', { class: t.short ? 'lbl-long' : null, text: t.label }), t.short ? h('span', { class: 'lbl-short', text: t.short }) : null);
       nav.appendChild(b);
-      if (app.tab === t.id && b.scrollIntoView) setTimeout(function () { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 0);
+      if (app.tab === t.id) active = b;
     });
+    keepTabVisible(nav, active, prevLeft);
     syncHeadHeight();
   }
 
+  /**
+   * Deja visible la pestaña activa moviendo SOLO la barra en horizontal (nunca la página:
+   * scrollIntoView podía desplazarla en vertical por la cabecera fija y scroll-padding-top).
+   */
+  function keepTabVisible(nav, tab, prevLeft) {
+    nav.scrollLeft = prevLeft; // al rearmar la barra no salta al principio
+    if (!tab) return;
+    var left = tab.offsetLeft - nav.offsetLeft;
+    var right = left + tab.offsetWidth;
+    if (left < nav.scrollLeft) nav.scrollLeft = Math.max(0, left - 12);
+    else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth + 12;
+  }
   /** Alto de la cabecera fija (celular): el desplazamiento al enfocar no deja controles tapados. */
   function syncHeadHeight() {
     var head = $('stickyHead');
