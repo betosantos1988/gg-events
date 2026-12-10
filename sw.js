@@ -17,7 +17,7 @@
 'use strict';
 
 var PREFIX = 'gg-events-';
-var CACHE = PREFIX + 'v2';
+var CACHE = PREFIX + 'v3';
 var FILES = [
   './',
   './index.html',

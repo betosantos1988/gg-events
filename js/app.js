@@ -16,7 +16,7 @@
     { id: 'acreditar', label: 'Acreditar' },
     { id: 'padron', label: 'Padrón' },
     { id: 'cierre', label: 'Cierre' },
-    { id: 'premios', label: 'Premios y resultados' },
+    { id: 'premios', label: 'Premios y resultados', short: 'Premios' },
     { id: 'respaldo', label: 'Respaldo' },
     { id: 'registro', label: 'Registro' }
   ];
@@ -252,11 +252,16 @@
     var st = app.state;
     var banner = $('banner');
     banner.className = 'mode-banner ' + app.mode;
-    banner.textContent = app.mode === 'ensayo'
+    clear(banner);
+    banner.appendChild(h('span', { class: 'lbl-long', text: app.mode === 'ensayo'
       ? 'Modo ensayo · datos ficticios · los resultados no tienen validez'
-      : 'Modo real · padrón oficial · el sorteo vale y no se puede repetir';
+      : 'Modo real · padrón oficial · el sorteo vale y no se puede repetir' }));
+    banner.appendChild(h('span', { class: 'lbl-short', text: app.mode === 'ensayo' ? 'Ensayo · sin validez' : 'Modo real · el sorteo vale' }));
     $('eventName').textContent = st ? st.event.name : '';
-    $('btnMode').textContent = app.mode === 'ensayo' ? 'Pasar a modo real' : 'Pasar a modo ensayo';
+    var btnMode = $('btnMode');
+    clear(btnMode);
+    btnMode.appendChild(h('span', { class: 'lbl-long', text: app.mode === 'ensayo' ? 'Pasar a modo real' : 'Pasar a modo ensayo' }));
+    btnMode.appendChild(h('span', { class: 'lbl-short', text: app.mode === 'ensayo' ? 'Modo real' : 'Modo ensayo' }));
     document.title = 'G&G Events · ' + (app.mode === 'ensayo' ? 'ENSAYO' : 'REAL');
 
     renderAlerts();
@@ -286,10 +291,25 @@
     var nav = $('tabs');
     clear(nav);
     TABS.forEach(function (t) {
-      nav.appendChild(h('button', { type: 'button', role: 'tab', 'aria-selected': String(app.tab === t.id), text: t.label,
-        disabled: !!app.recovery, onclick: function () { app.tab = t.id; app.searchMsg = null; render(); $('main').focus(); } }));
+      var b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(app.tab === t.id), 'aria-label': t.label,
+        disabled: !!app.recovery, onclick: function () {
+          app.tab = t.id; app.searchMsg = null; render();
+          window.scrollTo(0, 0); // cada sección empieza arriba, debajo de la cabecera fija
+          $('main').focus({ preventScroll: true });
+        } },
+        h('span', { class: t.short ? 'lbl-long' : null, text: t.label }), t.short ? h('span', { class: 'lbl-short', text: t.short }) : null);
+      nav.appendChild(b);
+      if (app.tab === t.id && b.scrollIntoView) setTimeout(function () { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 0);
     });
+    syncHeadHeight();
   }
+
+  /** Alto de la cabecera fija (celular): el desplazamiento al enfocar no deja controles tapados. */
+  function syncHeadHeight() {
+    var head = $('stickyHead');
+    if (head) document.documentElement.style.setProperty('--head-h', head.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', syncHeadHeight);
 
   function renderFoot() {
     var f = $('foot');
@@ -944,8 +964,15 @@
   function switchMode() {
     var target = app.mode === 'ensayo' ? 'real' : 'ensayo';
     var body = target === 'real'
-      ? 'Vas a operar con el padrón REAL. Todo lo que marques cuenta y el sorteo vale: no se puede repetir.'
-      : 'Vas a pasar a ENSAYO (datos ficticios). Los datos reales quedan guardados aparte.';
+      ? h('ul', null,
+        h('li', { text: '«Pasar a modo Real» cambia del espacio de práctica al espacio oficial del evento.' }),
+        h('li', { text: 'El padrón y los resultados de Ensayo quedan guardados aparte.' }),
+        h('li', { text: 'Cambiar de modo no cierra el padrón ni ejecuta el sorteo.' }),
+        h('li', { text: 'Una vez que hacés el sorteo en Real, no se puede repetir ni descartar.' }))
+      : h('ul', null,
+        h('li', { text: '«Pasar a modo Ensayo» cambia al espacio de práctica, con datos ficticios.' }),
+        h('li', { text: 'El padrón y los resultados de Real quedan guardados aparte.' }),
+        h('li', { text: 'Cambiar de modo no cierra el padrón ni ejecuta el sorteo.' }));
     ask({ title: 'Cambiar a modo ' + target.toUpperCase(), body: body, confirm: 'Cambiar', danger: target === 'real' })
       .then(function (r) { if (r.ok) { loadMode(target); app.tab = 'acreditar'; render(); toast('Modo ' + target.toUpperCase() + '.'); } });
   }

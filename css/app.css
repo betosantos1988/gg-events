@@ -205,10 +205,19 @@ body.public.fs .pub-hint { display: none; }
 .prize-edit { grid-template-columns: 2.4rem 1fr auto auto; }
 
 /* ---------- Celular (pantallas angostas) ---------- */
+.lbl-short { display: none; }
 .offline-status { margin: 0; padding: .35rem 1.25rem; font-size: .8rem; color: var(--muted); border-bottom: 1px solid var(--line); }
 .offline-status.ok { color: var(--ok); }
 @media (max-width: 640px) {
   html, body { font-size: 15px; }
+  /* Cabecera (modo, G&G Events, evento y fecha) y secciones fijas arriba al desplazarse. */
+  .sticky-head { position: sticky; top: 0; z-index: 30; background: var(--bg); box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+  html { scroll-padding-top: calc(var(--head-h, 0px) + 10px); }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .top { padding: .5rem .8rem .45rem; gap: .2rem .6rem; border-bottom-width: 2px; }
+  .top-actions .btn { padding: .3rem .5rem; font-size: .8rem; }
+  .event { font-size: .9rem; }
   .mode-banner { font-size: .75rem; padding: .35rem .6rem; }
   .top { flex-wrap: wrap; gap: .5rem .75rem; padding: .7rem .8rem; }
   .brand-mark { font-size: 1.5rem; }

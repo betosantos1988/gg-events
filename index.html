@@ -10,6 +10,7 @@
 </head>
 <body class="admin">
 <noscript><p class="noscript">G&amp;G Events necesita JavaScript activado.</p></noscript>
+<div class="sticky-head" id="stickyHead">
 <div id="banner" class="mode-banner" role="status"></div>
 <header class="top">
   <div class="brand">
@@ -18,11 +19,12 @@
   </div>
   <div class="event" id="eventName"></div>
   <div class="top-actions">
-    <button type="button" id="btnPublic" class="btn ghost">Abrir pantalla pública</button>
+    <button type="button" id="btnPublic" class="btn ghost"><span class="lbl-long">Abrir pantalla pública</span><span class="lbl-short">Pantalla pública</span></button>
     <button type="button" id="btnMode" class="btn ghost"></button>
   </div>
 </header>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
+</div>
 <p id="offlineStatus" class="offline-status" role="status" hidden></p>
 <div id="alerts" class="alerts" role="alert"></div>
 <main id="main" tabindex="-1"></main>
