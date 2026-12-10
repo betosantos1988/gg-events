@@ -208,6 +208,10 @@ body.public.fs .pub-hint { display: none; }
 .lbl-short { display: none; }
 .offline-status { margin: 0; padding: .35rem 1.25rem; font-size: .8rem; color: var(--muted); border-bottom: 1px solid var(--line); }
 .offline-status.ok { color: var(--ok); }
+.install-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0; padding: .45rem 1.25rem;
+  font-size: .85rem; color: var(--fg); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.install-bar[hidden] { display: none; }
+.install-bar .btn { flex: none; }
 @media (max-width: 640px) {
   html, body { font-size: 15px; }
   /* Cabecera (modo, G&G Events, evento y fecha) y secciones fijas arriba al desplazarse. */
@@ -227,6 +231,7 @@ body.public.fs .pub-hint { display: none; }
   .tabs { padding: 0 .4rem; }
   .tabs button { padding: .7rem .65rem; font-size: .95rem; }
   .offline-status { padding: .35rem .8rem; }
+  .install-bar { padding: .45rem .8rem; }
   main { padding: .75rem; }
   .grid2 { grid-template-columns: 1fr; }
   .card { padding: .85rem; }

@@ -17,7 +17,7 @@
 'use strict';
 
 var PREFIX = 'gg-events-';
-var CACHE = PREFIX + 'v5';
+var CACHE = PREFIX + 'v6';
 var FILES = [
   './',
   './index.html',
@@ -26,7 +26,13 @@ var FILES = [
   './js/core.js',
   './js/app.js',
   './js/publico.js',
-  './js/offline.js'
+  './js/offline.js',
+  './js/instalar.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
+  './icons/apple-touch-icon.png'
 ];
 
 function scopeUrl(path) { return new URL(path, self.registration.scope).href; }
