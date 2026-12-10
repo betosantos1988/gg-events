@@ -33,7 +33,8 @@
     saveError: null,
     lastSavedAt: null,
     rosterPreview: null, // revisión de una lista pegada
-    importPreview: null  // respaldo leído, pendiente de confirmar
+    importPreview: null, // respaldo leído, pendiente de confirmar
+    focusSearch: true    // enfocar el buscador en el próximo dibujo de Acreditar
   };
 
   /* ---------- utilidades de DOM ---------- */
@@ -272,7 +273,9 @@
     var view = { acreditar: viewAccred, padron: viewRoster, cierre: viewClosure, premios: viewPrizes, respaldo: viewBackup, registro: viewLog }[app.tab];
     main.appendChild(view());
     renderFoot();
-    if (app.tab === 'acreditar') focusAccred();
+    // El buscador recibe el cursor solo al entrar a Acreditar (o tras un número no encontrado),
+    // no en cada redibujado: enfocarlo desplazaba la página hasta arriba.
+    if (app.tab === 'acreditar' && app.focusSearch) { app.focusSearch = false; focusAccred(); }
   }
 
   function renderAlerts() {
@@ -295,9 +298,9 @@
     TABS.forEach(function (t) {
       var b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(app.tab === t.id), 'aria-label': t.label,
         disabled: !!app.recovery, onclick: function () {
-          app.tab = t.id; app.searchMsg = null; render();
+          app.tab = t.id; app.searchMsg = null; app.focusSearch = t.id === 'acreditar'; render();
           window.scrollTo(0, 0); // cada sección empieza arriba, debajo de la cabecera fija
-          $('main').focus({ preventScroll: true });
+          if (t.id !== 'acreditar') $('main').focus({ preventScroll: true });
         } },
         h('span', { class: t.short ? 'lbl-long' : null, text: t.label }), t.short ? h('span', { class: 'lbl-short', text: t.short }) : null);
       nav.appendChild(b);
@@ -351,9 +354,9 @@
     var form = h('form', { class: 'search', onsubmit: function (ev) {
       ev.preventDefault();
       var v = input.value.trim();
-      if (!/^\d{1,6}$/.test(v)) { app.searchMsg = { bad: true, text: 'Escribí solo el número de inscripción.' }; render(); return; }
+      if (!/^\d{1,6}$/.test(v)) { app.searchMsg = { bad: true, text: 'Escribí solo el número de inscripción.' }; app.focusSearch = true; render(); return; }
       var n = parseInt(v, 10);
-      if (!st.roster.entries[String(n)]) { app.selected = null; app.searchMsg = { bad: true, text: 'El Nº ' + n + ' no está en el padrón oficial. Revisá el Excel de Under-Fit.' }; render(); return; }
+      if (!st.roster.entries[String(n)]) { app.selected = null; app.searchMsg = { bad: true, text: 'El Nº ' + n + ' no está en el padrón oficial. Revisá el Excel de Under-Fit.' }; app.focusSearch = true; render(); return; }
       app.selected = n;
       app.searchMsg = null;
       render();
@@ -989,7 +992,7 @@
         h('li', { text: 'El padrón y los resultados de Real quedan guardados aparte.' }),
         h('li', { text: 'Cambiar de modo no cierra el padrón ni ejecuta el sorteo.' }));
     ask({ title: 'Cambiar a modo ' + target.toUpperCase(), body: body, confirm: 'Cambiar', danger: target === 'real' })
-      .then(function (r) { if (r.ok) { loadMode(target); app.tab = 'acreditar'; render(); toast('Modo ' + target.toUpperCase() + '.'); } });
+      .then(function (r) { if (r.ok) { loadMode(target); app.tab = 'acreditar'; app.focusSearch = true; render(); toast('Modo ' + target.toUpperCase() + '.'); } });
   }
 
   document.addEventListener('keydown', function (ev) {
