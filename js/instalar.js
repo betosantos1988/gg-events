@@ -2,6 +2,8 @@
  * G&G Events · «Instalar app» (versión celular).
  *  - Chrome para Android: el botón aparece SOLO cuando el navegador ofrece la instalación
  *    (evento beforeinstallprompt) y abre su cuadro de instalación.
+ *  - En cualquier otro sistema (por ejemplo Chrome de escritorio) no se escucha ese evento:
+ *    no se muestra nada y el navegador sigue con su comportamiento normal.
  *  - iPhone/iPad (Safari): no hay ese evento; se muestra cómo agregarla a inicio.
  *  - Abierta desde el ícono (modo app), con doble clic (file://) o ya instalada: no muestra nada.
  * No toca datos ni reglas.
@@ -30,6 +32,10 @@
     ios: 'En iPhone: tocá Compartir y después «Agregar a inicio» para abrirla desde un ícono.'
   };
 
+  function isAndroid(ua) {
+    return /Android/i.test(ua);
+  }
+
   function isIOS(ua, touch) {
     return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1); // iPad nuevo se presenta como Mac
   }
@@ -50,6 +56,9 @@
     hide();
     if (env.standalone || !env.secure) return state;
 
+    if (isIOS(env.ua, env.touch)) { show('ios'); return state; }
+    if (!isAndroid(env.ua)) return state; // escritorio y otros: no se intercepta el aviso del navegador
+
     env.win.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault(); // lo mostramos con nuestro botón, cuando el operador quiera
       state.deferred = e;
@@ -63,9 +72,8 @@
       e.prompt();
       Promise.resolve(e.userChoice).then(function () { hide(); }, function () { hide(); });
     });
-    if (isIOS(env.ua, env.touch)) show('ios');
     return state;
   }
 
-  return { setup: setup, isIOS: isIOS, TEXT: TEXT };
+  return { setup: setup, isIOS: isIOS, isAndroid: isAndroid, TEXT: TEXT };
 });
